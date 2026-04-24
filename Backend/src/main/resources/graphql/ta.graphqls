@@ -1,0 +1,168 @@
+type Query {
+    getUser(idNumber: String!): TAProfile
+    getAllUsers(courseId: String!): [String!]!
+    getUserCourses(idNumber: String!): [String!]!
+    getTAEducation(idNumber: String!): [Education!]!
+    getTASkills(idNumber: String!): Skill
+    getTAExperience(idNumber: String!): [Experience!]!
+    getTAProjects(idNumber: String!): [Project!]!
+    getTASocialProfile(idNumber: String!): SocialProfile
+}
+
+type Mutation {
+    registerUser(input: RegisterTAInput!): AuthPayload!
+    loginUser(input: LoginInput!): AuthPayload!
+    logoutUser(idNumber: String!, userType: String!): Boolean!
+    changePassword(input: ChangePasswordInput!): Boolean!
+    updateUser(input: UpdateTAInput!): TAProfile!
+    deleteUser(idNumber: String!): Boolean!
+
+    addEducation(idNumber: String!, input: EducationInput!): Education!
+    saveSkills(idNumber: String!, input: SkillInput!): Skill!
+    addExperience(idNumber: String!, input: ExperienceInput!): Experience!
+    addProject(idNumber: String!, input: ProjectInput!): Project!
+    saveSocialProfile(idNumber: String!, input: SocialProfileInput!): SocialProfile!
+}
+
+type TAProfile {
+    id: ID
+    idNumber: String!
+    name: String!
+    email: String!
+    phoneNumber: String!
+    gender: String
+    bio: String
+    approved: [String!]!
+}
+
+type AuthPayload {
+    accessToken: String!
+    refreshToken: String!
+    userType: String!
+    idNumber: String!
+    name: String!
+    email: String!
+}
+
+type Education {
+    id: ID
+    taIdNumber: String!
+    degree: String
+    institution: String
+    fieldOfStudy: String
+    startYear: String
+    endYear: String
+    grade: String
+}
+
+type Skill {
+    id: ID
+    taIdNumber: String!
+    primarySkills: [String!]!
+    secondarySkills: [String!]!
+    areaOfSpecialization: String
+}
+
+type Experience {
+    id: ID
+    taIdNumber: String!
+    company: String
+    role: String
+    description: String
+    startDate: String
+    endDate: String
+    current: Boolean!
+}
+
+type Project {
+    id: ID
+    taIdNumber: String!
+    title: String
+    description: String
+    techStack: [String!]!
+    projectUrl: String
+    githubUrl: String
+}
+
+type SocialProfile {
+    id: ID
+    taIdNumber: String!
+    github: String
+    linkedin: String
+    resumeUrl: String
+    twitter: String
+    kaggle: String
+    website: String
+}
+
+input RegisterTAInput {
+    idNumber: String!
+    name: String!
+    email: String!
+    password: String!
+    phoneNumber: String!
+    gender: String
+    bio: String
+}
+
+input LoginInput {
+    idNumber: String!
+    password: String!
+    userType: String!
+}
+
+input ChangePasswordInput {
+    idNumber: String!
+    userType: String!
+    oldPassword: String!
+    newPassword: String!
+}
+
+input UpdateTAInput {
+    idNumber: String!
+    name: String
+    gender: String
+    bio: String
+    phoneNumber: String
+}
+
+input EducationInput {
+    degree: String
+    institution: String
+    fieldOfStudy: String
+    startYear: String
+    endYear: String
+    grade: String
+}
+
+input SkillInput {
+    primarySkills: [String!]!
+    secondarySkills: [String!]
+    areaOfSpecialization: String
+}
+
+input ExperienceInput {
+    company: String
+    role: String
+    description: String
+    startDate: String
+    endDate: String
+    current: Boolean
+}
+
+input ProjectInput {
+    title: String
+    description: String
+    techStack: [String!]
+    projectUrl: String
+    githubUrl: String
+}
+
+input SocialProfileInput {
+    github: String
+    linkedin: String
+    resumeUrl: String
+    twitter: String
+    kaggle: String
+    website: String
+}

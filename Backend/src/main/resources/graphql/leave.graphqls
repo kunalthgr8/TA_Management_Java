@@ -1,0 +1,37 @@
+extend type Query {
+    getLeavesByTA(taIdNumber: String!): [Leave!]!
+    getLeavesByCourse(courseCode: String!): [Leave!]!
+    getPendingLeavesByCourse(courseCode: String!): [Leave!]!
+}
+
+extend type Mutation {
+    applyLeave(input: ApplyLeaveInput!): Leave!
+    reviewLeave(leaveId: String!, facultyIdNumber: String!, decision: LeaveStatus!): Leave!
+}
+
+type Leave {
+    id: ID
+    taIdNumber: String!
+    courseCode: String!
+    reason: String
+    startDate: String
+    endDate: String
+    status: LeaveStatus!
+    reviewedBy: String
+    appliedAt: String
+    reviewedAt: String
+}
+
+enum LeaveStatus {
+    PENDING
+    APPROVED
+    REJECTED
+}
+
+input ApplyLeaveInput {
+    taIdNumber: String!
+    courseCode: String!
+    reason: String!
+    startDate: String!
+    endDate: String!
+}

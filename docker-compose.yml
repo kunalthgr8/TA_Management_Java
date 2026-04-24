@@ -1,0 +1,65 @@
+version: "3.9"
+
+services:
+
+  mongodb:
+    image: mongo:7.0
+    container_name: ta_mongo
+    restart: unless-stopped
+    ports:
+      - "27017:27017"
+    volumes:
+      - mongo_data:/data/db
+    environment:
+      MONGO_INITDB_DATABASE: ta_management
+
+  redis:
+    image: redis:7.2-alpine
+    container_name: ta_redis
+    restart: unless-stopped
+    ports:
+      - "6379:6379"
+    command: redis-server --save 60 1 --loglevel warning
+
+  ml-service:
+    build:
+      context: ./MLService
+    container_name: ta_ml_service
+    restart: unless-stopped
+    ports:
+      - "8001:8001"
+    volumes:
+      - ./MLService/model.pkl:/app/model.pkl:ro
+    environment:
+      MODEL_PATH: /app/model.pkl
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8001/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+
+  backend:
+    build:
+      context: ./Backend
+    container_name: ta_backend
+    restart: unless-stopped
+    ports:
+      - "8000:8000"
+    depends_on:
+      - mongodb
+      - redis
+      - ml-service
+    environment:
+      MONGODB_URI: mongodb://mongodb:27017/ta_management
+      REDIS_HOST: redis
+      ML_SERVICE_URL: http://ml-service:8001
+      JWT_SECRET: ${JWT_SECRET}
+      CORS_ORIGIN: ${CORS_ORIGIN:-http://localhost:5173}
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8000/actuator/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+
+volumes:
+  mongo_data:

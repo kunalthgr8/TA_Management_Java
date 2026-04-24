@@ -1,0 +1,79 @@
+spring:
+  application:
+    name: ta-management
+  threads:
+    virtual:
+      enabled: true   # Java 21 Virtual Threads - massive I/O concurrency
+
+  data:
+    mongodb:
+      uri: ${MONGODB_URI:mongodb://localhost:27017/ta_management}
+      database: ${MONGODB_DB:ta_management}
+    redis:
+      host: ${REDIS_HOST:localhost}
+      port: ${REDIS_PORT:6379}
+      password: ${REDIS_PASSWORD:}
+      timeout: 2000ms
+
+  graphql:
+    graphiql:
+      enabled: true
+      path: /graphiql
+    path: /graphql
+    cors:
+      allowed-origins: ${CORS_ORIGIN:http://localhost:5173}
+      allow-credentials: true
+
+  cache:
+    type: redis
+    redis:
+      time-to-live: 600000   # 10 minutes for ML predictions cache
+
+jwt:
+  secret: ${JWT_SECRET:your-very-long-and-secure-secret-key-at-least-256-bits}
+  access-token-expiry: 86400000    # 1 day in ms
+  refresh-token-expiry: 604800000  # 7 days in ms
+
+ml-service:
+  base-url: ${ML_SERVICE_URL:http://localhost:8001}
+  connect-timeout: 5000
+  read-timeout: 30000
+
+resilience4j:
+  circuitbreaker:
+    instances:
+      mlService:
+        sliding-window-size: 10
+        failure-rate-threshold: 50
+        wait-duration-in-open-state: 10s
+        permitted-number-of-calls-in-half-open-state: 3
+        register-health-indicator: true
+  retry:
+    instances:
+      mlService:
+        max-attempts: 3
+        wait-duration: 1s
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,metrics,prometheus,circuitbreakers
+  endpoint:
+    health:
+      show-details: always
+  metrics:
+    export:
+      prometheus:
+        enabled: true
+
+server:
+  port: ${PORT:8000}
+  error:
+    include-message: always
+
+logging:
+  level:
+    com.iitbhilai.ta: DEBUG
+    org.springframework.graphql: INFO
+    org.springframework.security: INFO

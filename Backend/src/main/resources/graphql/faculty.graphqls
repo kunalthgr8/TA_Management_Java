@@ -1,0 +1,48 @@
+extend type Query {
+    getCourses(facultyIdNumber: String!): [Course!]!
+    getCourseByCode(courseCode: String!, facultyIdNumber: String!): Course!
+    getTAsByCourse(courseCode: String!, facultyIdNumber: String!): [String!]!
+    getRankedTAsForCourse(courseCode: String!, facultyIdNumber: String!): [String!]!
+}
+
+extend type Mutation {
+    registerFaculty(input: RegisterFacultyInput!): AuthPayload!
+    loginFaculty(input: LoginInput!): AuthPayload!
+
+    addCourse(input: AddCourseInput!): Course!
+    addTAToCourse(facultyIdNumber: String!, courseCode: String!, taIdNumber: String!): Course!
+    deleteCourse(courseCode: String!, facultyIdNumber: String!): Boolean!
+}
+
+type Course {
+    id: ID
+    facultyIdNumber: String!
+    courseName: String!
+    courseCode: String!
+    semester: String
+    skills: [String!]!
+    selectedTAs: [String!]!
+    status: CourseStatus!
+}
+
+enum CourseStatus {
+    PRE_COURSE_REGISTER
+    COURSE_REGISTERED
+    TA_ASSIGNED
+}
+
+input RegisterFacultyInput {
+    idNumber: String!
+    name: String!
+    email: String!
+    password: String!
+    phoneNumber: String!
+}
+
+input AddCourseInput {
+    facultyIdNumber: String!
+    courseName: String!
+    courseCode: String!
+    semester: String
+    skills: [String!]!
+}
